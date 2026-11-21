@@ -30,3 +30,11 @@ export interface ActivityEvent {
   }
 }
 
+
+export type QuotaStatus = 'free' | 'credit' | 'limit_reached' | 'no_profile'
+
+export type QuotaResult = {
+  status: QuotaStatus;
+  freeRemaining: number;
+  creditsRemaining: number;
+};
