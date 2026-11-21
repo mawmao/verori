@@ -14,7 +14,7 @@ export function DifferenceSection() {
           <h2 className="text-3xl font-semibold tracking-tighter text-zinc-950 sm:text-4xl dark:text-zinc-50">
             Three follow-ups, zero proof.
             <span className="text-zinc-300 dark:text-zinc-700"> / </span>
-            <span className="text-emerald-600 dark:text-emerald-400">One link, a permanent record.</span>
+            <span className="text-emerald-600 dark:text-emerald-400">One link, a documented record.</span>
           </h2>
         </div>
 

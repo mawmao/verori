@@ -15,7 +15,7 @@ const jsonLd = {
   name: "Verori",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
-  description: "Timestamped proof of delivery for freelancers. A secure client approval portal that generates immutable, timestamped sign-off records.",
+  description: "Delivery documentation tool for freelancers. A secure client portal that generates timestamped records of when work was shared, viewed, and approved.",
   url: "https://verori.app",
 };
 

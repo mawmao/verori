@@ -9,7 +9,7 @@ interface Props {
 export function FinalCTASection({
   badge = "Ready to get paid faster?",
   headline = "Stop chasing. Start shipping.",
-  subtext = "Join Verori and get a permanent, timestamped record for every deliverable. No client logins. No complex setup.",
+  subtext = "Join Verori and get documented proof of delivery and client approval for every project. No client logins. No complex setup.",
 }: Props) {
   return (
     <section className="relative w-full border-t border-dashed border-zinc-300 bg-zinc-50 py-20 dark:border-zinc-800 dark:bg-zinc-950/50">

@@ -47,43 +47,32 @@ export function PortalPreview({ file, signedUrl }: Props) {
 
   if (!isPreviewable) {
     return (
-      <div className="relative isolate flex-1 min-h-48 overflow-hidden rounded-2xl border border-dashed border-zinc-300/90 bg-zinc-50/50 px-6 py-7 dark:border-zinc-800 dark:bg-zinc-900/25 flex flex-col items-center justify-center text-center">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-1/2 -z-10 size-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-500/5 blur-2xl dark:bg-emerald-400/5"
+      <div className="flex-1 min-h-44 rounded-xl border border-dashed border-zinc-300 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950/60 flex flex-col items-center justify-center text-center">
+        <FileTypeIcon
+          mimeType={file.mime_type}
+          className="size-12 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 text-zinc-500 border border-zinc-200 dark:border-zinc-800"
         />
 
-        <div className="relative flex items-center justify-center">
-          <span aria-hidden className="absolute size-14 rounded-full border border-dashed border-zinc-300/80 dark:border-zinc-700/80" />
-          <FileTypeIcon
-            mimeType={file.mime_type}
-            className="relative size-7 text-zinc-700 dark:text-zinc-200"
-          />
-        </div>
-
-        <h3 className="mt-8 max-w-md truncate text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+        <h3 className="mt-3 text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-50 break-all px-4">
           {file.name}
         </h3>
-
-        <div className="mt-1.5 flex items-center gap-2 font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
-          <span>{formattedSize}</span>
-          <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">/</span>
-          <span className="text-emerald-700 dark:text-emerald-400">Direct download</span>
-        </div>
-
-        <p className="mt-4 max-w-sm text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-          Browser preview isn&apos;t supported for this format. Download the file to inspect it before signing off.
+        <p className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-0.5">
+          {formattedSize}
         </p>
+
+        <div className="mt-2.5">
+          <ActionBadge>Inline preview unavailable</ActionBadge>
+        </div>
 
         <Button
           as="a"
           href={signedUrl}
           download={file.name}
           variant="outline"
-          className="mt-5 w-auto px-5 py-2 text-xs font-medium rounded-md"
+          className="mt-4 w-full max-w-xs py-2 text-xs font-medium"
         >
-          <DownloadIcon className="size-3.5" />
-          Download Deliverable
+          <DownloadIcon className="size-4" />
+          Download File to Review
         </Button>
       </div>
     )
@@ -92,6 +81,7 @@ export function PortalPreview({ file, signedUrl }: Props) {
   return (
     <>
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+        {/* Compact File Utility Bar */}
         <div className="shrink-0 flex items-center justify-between gap-3 border-b border-zinc-200/80 bg-zinc-50/70 px-3.5 py-2 dark:border-zinc-800 dark:bg-zinc-900/60">
           <div className="flex items-center gap-2 min-w-0">
             <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-white border border-zinc-200 text-zinc-500 dark:bg-zinc-900 dark:border-zinc-800">
@@ -139,6 +129,7 @@ export function PortalPreview({ file, signedUrl }: Props) {
           </div>
         </div>
 
+        {/* Flex Preview Viewport: compact on desktop so actions stay above the fold, tall enough on mobile */}
         <div className="flex-1 min-h-[160px] h-56 sm:h-64 lg:h-auto overflow-hidden bg-zinc-100/80 dark:bg-zinc-900/50 relative">
           {isPdf ? (
             <iframe
@@ -162,6 +153,7 @@ export function PortalPreview({ file, signedUrl }: Props) {
         </div>
       </div>
 
+      {/* Fullscreen Inspection Lightbox */}
       {isExpanded && (
         <div
           role="dialog"

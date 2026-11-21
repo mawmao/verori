@@ -5,41 +5,13 @@ import { CheckIcon } from "@/components/icon/check"
 import { FinalCTASection } from "../_components/section-final-cta"
 import { Metadata } from "next"
 import { siteFooterLinks } from "@/lib/links"
+import { faqs } from "@/lib/faq"
+import { formatMarkdown } from "@/lib/string"
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Verori uses simple pay-as-you-go pricing: 3 free approvals per month, $5 top-ups when you need more, and an optional Pro subscription coming soon. No forced subscriptions.",
+  description: "Verori uses simple pay-as-you-go pricing: 3 free approvals per month, and affordable top-ups when you need more. No forced subscriptions.",
   alternates: { canonical: "https://verori.app/pricing" }
-}
-
-const faqs = [
-  {
-    q: "How does Verori pricing work?",
-    a: "**Start free with 3 approvals per month.** When you need more, buy a $5 top-up for 5 additional credits — a **one-time charge with no subscription**. An optional Pro subscription with advanced features is coming later.",
-  },
-  {
-    q: "Do my purchased credits expire?",
-    a: "**No.** Credits you buy carry across months until you use them. There is **no expiry and no recurring billing**.",
-  },
-  {
-    q: "Is there a monthly limit on the free plan?",
-    a: "Yes. The free plan includes **3 successful approvals per calendar month**. You can top up to continue immediately, or wait for the quota to reset on the 1st of the next month.",
-  },
-  {
-    q: "Do my clients need to create an account to approve work?",
-    a: "**Never.** Verori is built on the principle of zero client friction. They access deliverables via a secure, tokenized link with **no login or onboarding required**.",
-  },
-  {
-    q: "Does Verori send emails directly to my clients?",
-    a: "No. We believe you should maintain **complete control** over your client relationships. In the Free tier, we provide pre-written follow-up drafts for you to copy and paste. In the Pro tier, we send automated email reminders to **you** when a client goes silent. **Verori never emails your clients directly.**"
-  }
-]
-
-const formatAnswer = (text: string) => {
-  return text.replace(
-    /\*\*(.*?)\*\*/g,
-    '<strong class="font-medium text-zinc-700 dark:text-zinc-300">$1</strong>'
-  )
 }
 
 const faqJsonLd = {
@@ -88,7 +60,7 @@ export default function PricingPage() {
             </h1>
 
             <p className="mt-3 max-w-lg text-base leading-relaxed text-zinc-500 dark:text-zinc-400">
-              Start free with <span className="font-medium text-zinc-950 dark:text-zinc-50">3 approvals every month</span>. Need more? Top up $5 for 5 credits, one time, no subscription. We are building the ultimate timestamped proof of delivery tool for freelancers.
+              Start free with <span className="font-medium text-zinc-950 dark:text-zinc-50">3 approvals every month</span>. Need more? Top up for additional credits, one time, no subscription. We are building the ultimate timestamped proof of delivery tool for freelancers.
             </p>
 
             <span className="mt-6 flex items-center gap-2 text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
@@ -115,7 +87,7 @@ export default function PricingPage() {
                   </h3>
                   <p
                     className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400 pl-6"
-                    dangerouslySetInnerHTML={{ __html: formatAnswer(faq.a) }}
+                    dangerouslySetInnerHTML={{ __html: formatMarkdown(faq.a) }}
                   />
                 </div>
               ))}
@@ -125,7 +97,6 @@ export default function PricingPage() {
 
         <FinalCTASection
           headline="Set up your first portal in under a minute."
-          // subtext="No card. No subscription. 3 free approvals every month."
           subtext="Join the waitlist for early access · 3 free approvals every month once live."
         />
       </main>

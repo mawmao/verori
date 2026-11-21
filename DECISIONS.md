@@ -343,6 +343,82 @@ Verori does not compete with them. It handles the sign-off that happens after re
 This is why "discrete sign-off with a reason, not commenting" (#3) is a scope decision, not a limitation.
 
 
+# Part 4 - Pricing & Monetization decisions
+
+## 12. Phased monetization: Two-tier PAYG before subscriptions
+
+* Decision:
+    A permanent Free tier capped at 3 successful approvals per calendar month to build workflow trust.
+    Phase 1 monetization is strictly Pay-As-You-Go (PAYG) with two tiers to provide price anchoring:
+        - Starter: $12 for 5 credits ($2.40/approval).
+        - Growth: $29 for 20 credits ($1.45/approval).
+    Phase 2 (subscriptions) is intentionally deferred until repeat purchase data validates the need, avoiding premature billing complexity.
+
+* Alternatives considered:
+    - Immediate recurring subscriptions.
+    - Lower micro-pack pricing (e.g., $5 for 5 approvals).
+    - Lifetime Deal (LTD).
+
+* Why this won:
+    - Strategic Positioning: Positions Verori as a "delivery documentation tool" essential for business operations, not just a minor approval utility.
+    - Price Anchoring: The $29 Growth tier makes the $12 Starter tier feel like a low-commitment, accessible entry point, while rewarding heavier users with better unit economics.
+    - Margin Protection: Merchant of Record fees (~5% + $0.50) make sub-$9 pricing margin-destructive. Both $12 and $29 maintain healthy unit economics.
+    - Friction Reduction: One-time purchases eliminate the commitment friction of recurring subscriptions for sporadic freelancers.
+    - Infrastructure Simplicity: Validates willingness to pay with simple webhook credit increments before investing in complex subscription logic (dunning, proration).
+
+* Trade-off:
+    Revenue is initially transactional. Requires vigilant tracking of repeat purchase rates to determine the exact moment to introduce a recurring Pro subscription.
+
+
+## 13. Strict server-side enforcement of limits and credits
+
+* Decision:
+    Usage limits are enforced exclusively on the server via a dedicated database function (`consume_approval`).
+    State is managed using a "two-bucket" model on the user profile: `monthly_usage` (tracks the 3 free approvals) and `credits` (tracks purchased top-ups).
+    The function utilizes row-level locking (`FOR UPDATE`) to serialize concurrent requests and a `last_reset_month` column to trigger lazy monthly resets without external cron jobs.
+
+* Alternatives considered:
+    Dynamic counting (`SELECT COUNT(*) FROM portals WHERE user_id = ...`).
+    Client-side UI gating (hiding the "Create" button) or middleware redirection.
+    External cron jobs to reset monthly counters.
+
+* Why this won:
+    Dynamic counting fails on concurrent requests. Two simultaneous requests can both read `count = 2` and both pass the limit.
+        Client-side:
+            Button debouncing, disabled states, and loading spinners.
+            They only prevent UI-level double-clicks. They fail against network retries, multiple open browser tabs, or direct API manipulation via tools like Postman.
+            Because the codebase is open source, client-side guards are trivially reverse-engineered and bypassed.
+        Database-level:
+            Row-level locking (`FOR UPDATE`). Forces the second request to wait at the database layer.
+            Guarantees the limit is never breached regardless of client behavior.
+    Using a `last_reset_month` column enables "lazy resets" (resetting the counter on the first action of a new month).
+        This eliminates the need for more moving parts, external cron jobs or background workers.
+    Reading a single integer from the user's profile row is significantly faster and cheaper than running `COUNT(*)` against the `portals` table as the dataset scales.
+    Separating the free tier (`monthly_usage`) and paid tier (`credits`) into two distinct buckets makes the deduction logic trivial and auditable.
+
+* Trade-off:
+    Requires two extra columns on the profiles table (`monthly_usage`, `last_reset_month`) and a custom rpc function.
+    Requires a transactional wrapper if we want to guarantee that a failed portal creation automatically refunds the consumed credit (currently, a post-consumption database failure results in a lost credit, which is an acceptable risk at current volumes).
+
+
+## 14. Open Core repository, closed environment
+
+* Decision:
+    The source code, including payment integration and webhook handlers, remains public.
+    Security is maintained by strictly excluding `.env` files and relying on Vercel/Supabase environment variable injection.
+
+* Alternatives considered:
+    Maintaining two separate repositories (one private for billing, one public for UI).
+
+* Why this won:
+    Maintaining two repositories introduces sync overhead and risks accidental secret leaks during manual transfers. Modern SaaS security relies on environment isolation, not code obscurity. Keeping the payment logic public demonstrates production-grade competency to recruiters and engineering managers reviewing the portfolio, which is a primary secondary goal of this project.
+    State-of-the-art AI models can easily reverse engineer the app even with no source code
+
+* Trade-off:
+    Competitors can read the payment implementation. However, code is a commodity.
+    The real moat is the domain authority, brand trust, and managed convenience, which cannot be cloned via a `git clone`.
+
+
 # Changelog
 
 - v0.1 - Initial decision log:
@@ -356,3 +432,8 @@ This is why "discrete sign-off with a reason, not commenting" (#3) is a scope de
 
 - v0.3 - Added user research validation, webhook automation decisions,
     AI/API infrastructure vision, and updated scope tiers.
+
+- v0.4 - Added Pricing & Monetization decisions:
+    Phased monetization,
+    server-side limit and credit enforcement (two-bucket state model with row-level locking and lazy resets),
+    and open-core repository strategy.

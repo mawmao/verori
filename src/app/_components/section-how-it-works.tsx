@@ -19,8 +19,9 @@ export function HowItWorksSection() {
             <span className="font-mono text-emerald-600 dark:text-emerald-400">Zero</span> friction.
           </h2>
           <p className="mt-3 text-base leading-relaxed text-zinc-500 dark:text-zinc-400">
-            You create one link. Your client clicks it. You get a bulletproof receipt for your invoice.
+            You create one link. Your client clicks it. <br />You get a documented record of delivery and approval for your invoice.
           </p>
+
         </div>
 
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:items-stretch md:gap-6">
@@ -124,7 +125,7 @@ export function HowItWorksSection() {
                 Track the result
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                See when they opened it and when they approved. Every sign-off is permanently recorded.
+                See exactly when they opened it and when they approved. Every delivery and sign-off is documented in your dashboard.
               </p>
             </div>
 

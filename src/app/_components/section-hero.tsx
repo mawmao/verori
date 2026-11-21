@@ -39,7 +39,7 @@ export function HeroSection() {
           </h1>
 
           <p className="mt-4 max-w-md text-pretty text-base leading-relaxed tracking-tight text-zinc-500 sm:text-lg dark:text-zinc-400">
-            Get a permanent, timestamped record for every deliverable. No client login required. Invoice faster with bulletproof proof of delivery.
+            Get documented proof of delivery and client approval for every project. No client login required. Invoice faster with clear, timestamped records.
           </p>
 
           <Suspense

@@ -6,9 +6,7 @@ import { CheckIcon } from "@/components/icon/check"
 import { EditIcon } from "@/components/icon/edit"
 import { UserIcon } from "@/components/icon/user"
 import { CalendarIcon } from "@/components/icon/calendar"
-import { StatusBadge } from "@/features/portal/components/status-badge"
 import { PortalActions } from "./portal-actions"
-import { PortalPreview } from "./portal-preview"
 
 interface Props {
   params: Promise<{ token: string }>
