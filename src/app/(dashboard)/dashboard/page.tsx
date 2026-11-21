@@ -37,10 +37,8 @@ interface Props {
   searchParams: Promise<SearchParams>
 }
 export default async function DashboardList({ searchParams }: Props) {
-  const portals = await getPortals()
-  const { status } = await searchParams
 
-  const events = await getRecentActivity()
+  const [portals, events, { status }] = await Promise.all([getPortals(), getRecentActivity(), searchParams])
 
   return (
     <DashboardProvider>

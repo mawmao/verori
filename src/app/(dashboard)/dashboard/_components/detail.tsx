@@ -1,18 +1,20 @@
+import type { ReactNode } from "react"
 import { FileEntry } from "@/components/file-entry"
 import { CalendarIcon } from "@/components/icon/calendar"
 import { UserIcon } from "@/components/icon/user"
 import { StatusBadge } from "@/features/portal"
 import { ActivityLog } from "@/features/portal/components/activity-log"
 import { CopyLinkButton } from "@/features/portal/components/client/copy-link-button"
-import { DeletePortalButton } from "@/features/portal/components/client/delete-portal-button"
-import { EditContextNote } from "@/features/portal/components/client/edit-context-note"
+import { PortalActionsDropdown } from "@/features/portal/components/client/portal-actions-dropdown"
 import { getPortalEvents, getPortalFile, getPortalMetadata } from "@/features/portal/dal"
 import { Portal, Status } from "@/features/portal/portal.types"
+import { timeAgo } from "@/lib/date"
 
 interface SearchParams {
   status?: Status
   portal?: string
 }
+
 
 export async function PortalDetailData({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { portal: shareToken } = await searchParams
@@ -31,20 +33,43 @@ export async function PortalDetailData({ searchParams }: { searchParams: Promise
     : null
 
   return (
-    <div className="space-y-4">
-      <DetailHeader portal={portal} />
+    <div className="space-y-6">
+      <DetailHeader portal={portal} fileName={fileData?.name} />
 
-      {latestFeedback && <ChangeRequestBanner event={latestFeedback} />}
+      <div className="space-y-6 animate-reveal motion-reduce:animate-none">
+        {latestFeedback && <ChangeRequestBanner event={latestFeedback} />}
 
-      <EditContextNote
-        portalId={portal.id}
-        initialNote={portal.context_note || ""}
-        canEdit={portal.status === "sent"}
-      />
+        <Section title="Context Note">
+          <div className="p-4 verori-border rounded-lg bg-white dark:bg-zinc-900/40">
+            {portal.context_note ? (
+              <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap">
+                {portal.context_note}
+              </p>
+            ) : (
+              <p className="text-sm text-zinc-400 dark:text-zinc-500">No context note provided.</p>
+            )}
+          </div>
+        </Section>
 
-      <FileEntry file={fileData} signedUrl={fileData?.signedUrl} />
-      <ActivityLog events={events} />
+        <Section title="File">
+          <FileEntry file={fileData} signedUrl={fileData?.signedUrl} className="rounded-lg" />
+        </Section>
+
+        <Section title="Activity">
+          <ActivityLog events={events} />
+        </Section>
+      </div>
     </div>
+  )
+}
+
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-2.5">
+      <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{title}</h2>
+      {children}
+    </section>
   )
 }
 
@@ -56,7 +81,7 @@ function ChangeRequestBanner({ event }: { event: any }) {
   })
 
   return (
-    <div className="rounded-xl border border-blue-200/80 bg-blue-50/50 dark:border-blue-900/50 dark:bg-blue-950/20 px-4 py-3.5 space-y-1">
+    <div className="rounded-lg border border-blue-200/80 bg-blue-50/50 dark:border-blue-900/50 dark:bg-blue-950/20 px-4 py-3.5 space-y-1">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
           Client Feedback
@@ -73,38 +98,90 @@ function ChangeRequestBanner({ event }: { event: any }) {
 }
 
 
-async function DetailHeader({ portal }: { portal: Portal }) {
-
+function MetaDot() {
   return (
-    <div className="mb-8">
-      <div className="flex items-center gap-3 mb-4">
-        <h1 className="text-3xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+    <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">
+      ·
+    </span>
+  )
+}
+
+export function DetailHeader({ portal, fileName }: { portal: Portal, fileName: string }) {
+  return (
+    <header className="space-y-4 border-b border-dashed border-zinc-300 pb-6 dark:border-zinc-800">
+      <div className="space-y-2">
+        <h1 className="pr-12 pointer-fine:pr-44 text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50 wrap-break-word">
           {portal.title}
         </h1>
-        <StatusBadge status={portal.status} />
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+          <StatusBadge status={portal.status} noBorder />
+          <MetaDot />
+          <span className="inline-flex items-center gap-1.5">
+            <UserIcon className="size-3.5 text-zinc-400" />
+            {portal.client_name}
+          </span>
+          <MetaDot />
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarIcon className="size-3.5 text-zinc-400" />
+            {new Date(portal.created_at).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </span>
+          <MetaDot />
+          <span
+            className="font-mono tabular-nums text-zinc-400 dark:text-zinc-500"
+            title="Last activity"
+          >
+            {timeAgo(portal.last_activity_at)}
+          </span>
+        </div>
       </div>
 
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-5 verori-border rounded-xl">
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-            <UserIcon className="size-4 text-zinc-400" />
-            <span className="font-medium">{portal.client_name}</span>
-          </div>
-          <div className="hidden sm:block w-px h-4 bg-zinc-300 dark:bg-zinc-700" />
-          <div className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-            <CalendarIcon className="size-4 text-zinc-400" />
-            <span>
-              {new Date(portal.created_at).toLocaleDateString(undefined, {
-                month: 'short', day: 'numeric', year: 'numeric'
-              })}
-            </span>
-          </div>
-        </div>
+      <div className="flex items-center gap-2">
+        <CopyLinkButton token={portal.share_token} className="min-w-0 flex-1" />
+        <PortalActionsDropdown portal={portal} fileName={fileName} />
+      </div>
+    </header>
+  )
+}
 
-        <div className="flex items-center gap-2 shrink-0 w-full lg:w-auto justify-end">
-          <CopyLinkButton token={portal.share_token} />
-          <DeletePortalButton portalId={portal.id} />
-        </div>
+
+function HeaderSkeleton() {
+  return (
+    <div className="animate-pulse space-y-4 border-b border-dashed border-zinc-300 pb-6 dark:border-zinc-800">
+      <div className="space-y-2">
+        <div className="h-7 w-64 max-w-full bg-skeleton rounded-md" />
+        <div className="h-4 w-80 max-w-full bg-skeleton rounded-md" />
+      </div>
+      <div className="flex items-center gap-2">
+        <div className="h-[38px] min-w-0 flex-1 bg-skeleton rounded-sm" />
+        <div className="size-8 shrink-0 bg-skeleton rounded-md" />
+      </div>
+    </div>
+  )
+}
+
+export function SectionsSkeleton({ withBanner = false }: { withBanner?: boolean }) {
+  return (
+    <div className="space-y-6">
+      {withBanner && <div className="h-[84px] w-full animate-pulse bg-skeleton rounded-lg" />}
+
+      <div className="space-y-2.5 animate-pulse">
+        <div className="h-4 w-24 bg-skeleton rounded-md" />
+        <div className="h-[66px] w-full bg-skeleton rounded-lg" />
+      </div>
+
+      <div className="space-y-2.5 animate-pulse">
+        <div className="h-4 w-12 bg-skeleton rounded-md" />
+        <div className="h-[58px] w-full bg-skeleton rounded-lg" />
+      </div>
+
+      <div className="space-y-2.5 animate-pulse">
+        <div className="h-4 w-16 bg-skeleton rounded-md" />
+        <div className="h-[120px] w-full bg-skeleton rounded-lg" />
       </div>
     </div>
   )
@@ -112,44 +189,9 @@ async function DetailHeader({ portal }: { portal: Portal }) {
 
 export function PortalDetailSkeleton() {
   return (
-    <div className="pt-12 space-y-8">
-      <div className="mb-8 animate-pulse">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="h-9 w-64 bg-skeleton rounded-md" />
-          <div className="h-6 w-20 bg-skeleton rounded-full" />
-        </div>
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-5 verori-border rounded-xl">
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="h-7 w-32 bg-skeleton rounded-md" />
-            <div className="hidden sm:block w-px h-5 bg-zinc-300 dark:bg-zinc-700" />
-            <div className="h-7 w-32 bg-skeleton rounded-md" />
-          </div>
-          <div className="h-[42px] w-[320px] bg-skeleton rounded-md shrink-0" />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-8">
-        <div className="space-y-3 animate-pulse">
-          <div className="h-5 w-28 bg-skeleton rounded-md" />
-          <div className="h-[86px] w-full bg-skeleton border border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl" />
-        </div>
-
-        <div className="space-y-3 animate-pulse">
-          <div className="h-5 w-24 bg-skeleton rounded-md" />
-          <div className="flex items-center gap-4 p-4 verori-border rounded-xl">
-            <div className="size-10 shrink-0 bg-skeleton rounded-lg" />
-            <div className="space-y-2 flex-1">
-              <div className="h-4 w-48 bg-skeleton rounded-md" />
-              <div className="h-3 w-16 bg-skeleton rounded-md" />
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-3 animate-pulse">
-          <div className="h-5 w-32 bg-skeleton rounded-md" />
-          <div className="h-[120px] w-full bg-skeleton border border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl" />
-        </div>
-      </div>
+    <div className="space-y-6">
+      <HeaderSkeleton />
+      <SectionsSkeleton />
     </div>
   )
 }
