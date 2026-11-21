@@ -7,7 +7,6 @@ import { Input } from "@/components/input"
 import { Label } from "@/components/label"
 import { UploadIcon } from "@/components/icon/upload"
 import { PlusIcon } from "@/components/icon/plus"
-import { useRef, useState } from "react"
 import { CloseIcon } from "@/components/icon/close"
 import { CheckCircleIcon } from "@/components/icon/check-circle"
 import { cn } from "@/components/util"
@@ -15,14 +14,28 @@ import { MAX_UPLOAD_SIZE_BYTES, MAX_UPLOAD_SIZE_MB } from "../portal.constants"
 import { createClient } from "@/lib/supabase/client"
 import { getImageDimensions } from "@/lib/image"
 import { useRouter } from "next/navigation"
+import { useEffect, useRef, useState } from "react"
+import { QuotaResult } from "../portal.types"
+import { getQuotaStatus } from "../actions/check-quota"
+import { TopUpDialogContent } from "./top-up-dialog"
+
+const POLAR_CHECKOUT_URL = "https://buy.polar.sh/polar_pro_YOUR_PRODUCT_ID"
 
 export function CreatePortalDialog({ isIcon = false }: { isIcon?: boolean }) {
-  const [isOpen, setIsOpen] = useState(false)
   const router = useRouter()
+  const [isOpen, setIsOpen] = useState(false)
+  const [quota, setQuota] = useState<QuotaResult | null>(null)
+
+  const isLimitReached = quota?.status === 'limit_reached'
+
+  useEffect(() => {
+    if (isOpen) getQuotaStatus().then(setQuota)
+  }, [isOpen])
 
   const handleSuccess = (shareToken: string) => {
     setIsOpen(false)
     router.push(`/dashboard?portal=${shareToken}`)
+    router.refresh()
   }
 
   return (
@@ -38,18 +51,26 @@ export function CreatePortalDialog({ isIcon = false }: { isIcon?: boolean }) {
         </DialogTrigger>
       )}
 
-      <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden">
-        <div className="px-6 pt-6 pb-5 border-b border-zinc-200 dark:border-zinc-800">
-          <h2 className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-            Create new portal
-          </h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-            Upload a deliverable to generate a secure, tokenized approval link.
-          </p>
-        </div>
-
-        <CreatePortalForm onSuccess={handleSuccess} />
-      </DialogContent>
+      {!isLimitReached ? (
+        <DialogContent blur="false" className="sm:max-w-[500px] p-0 overflow-hidden">
+          <div className="px-6 pt-6 pb-5 border-b border-zinc-200 dark:border-zinc-800">
+            <h2 className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+              Create new portal
+            </h2>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+              Upload a deliverable to generate a secure, tokenized approval link.
+            </p>
+            {quota && quota.status === 'free' && (
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-2 font-medium">
+                {quota.freeRemaining} free approval{quota.freeRemaining !== 1 ? 's' : ''} remaining this month.
+              </p>
+            )}
+          </div>
+          <CreatePortalForm onSuccess={handleSuccess} />
+        </DialogContent>
+      ) : (
+        <TopUpDialogContent onOpenChange={setIsOpen} paymentLinks={{ starter: "", growth: ""}} />
+      )}
     </Dialog>
   )
 }
@@ -65,7 +86,6 @@ function CreatePortalForm({ onSuccess }: { onSuccess: (token: string) => void })
     if (e.target.files && e.target.files.length > 0) {
       const selectedFile = e.target.files[0]
       if (selectedFile.size > MAX_UPLOAD_SIZE_BYTES) {
-        console.log(selectedFile.size, MAX_UPLOAD_SIZE_BYTES)
         setFileError(`File is too large. Maximum size is ${MAX_UPLOAD_SIZE_MB}MB.`)
         setFile(null)
         if (fileInputRef.current) fileInputRef.current.value = ""
@@ -82,7 +102,6 @@ function CreatePortalForm({ onSuccess }: { onSuccess: (token: string) => void })
   }
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-
     e.preventDefault()
     setIsPending(true)
     setFileError(null)
@@ -148,7 +167,6 @@ function CreatePortalForm({ onSuccess }: { onSuccess: (token: string) => void })
       if (success) {
         onSuccess(shareToken)
       }
-
     } catch (err) {
       setFileError(err instanceof Error ? err.message : 'Failed to create portal')
       setIsPending(false)
@@ -158,7 +176,6 @@ function CreatePortalForm({ onSuccess }: { onSuccess: (token: string) => void })
   return (
     <form onSubmit={handleSubmit} className="flex flex-col">
       <div className="p-6 flex flex-col gap-5">
-
         <div className="grid grid-cols-1 gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="client_name">Client Name</Label>
@@ -215,7 +232,7 @@ function CreatePortalForm({ onSuccess }: { onSuccess: (token: string) => void })
                     {file.name}
                   </p>
                   <p className="text-[10px] font-mono text-zinc-500">
-                    PDF, JPG, PNG (max {MAX_UPLOAD_SIZE_MB}MB)
+                    {(file.size / 1024 / 1024).toFixed(2)} MB
                   </p>
                 </div>
               </div>
