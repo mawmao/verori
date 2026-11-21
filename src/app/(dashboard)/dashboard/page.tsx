@@ -30,7 +30,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 interface SearchParams {
   status?: Status
-  portal?: string
+  portal?: string,
+  checkout_success?: boolean
 }
 
 interface Props {
@@ -38,7 +39,10 @@ interface Props {
 }
 export default async function DashboardList({ searchParams }: Props) {
 
-  const [portals, events, { status }] = await Promise.all([getPortals(), getRecentActivity(), searchParams])
+  const [portals, events, { status, checkout_success }] = await Promise.all([
+    getPortals(),
+    getRecentActivity(), searchParams
+  ])
 
   return (
     <DashboardProvider>
@@ -50,7 +54,7 @@ export default async function DashboardList({ searchParams }: Props) {
           <SignalBar portals={portals} />
         </div>
 
-        <DashboardView portals={portals} status={status ?? null} events={events} />
+        <DashboardView portals={portals} status={status ?? null} events={events} checkoutSuccess={checkout_success} />
 
         <Suspense fallback={null}>
           <RouteModal param="portal" fallback={<PortalDetailSkeleton />}>
