@@ -54,6 +54,7 @@ export function RouteModal({ param, children, fallback, className }: Props) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
+        blur={false}
         className={cn(
           "relative flex flex-col max-w-3xl w-full h-[768px] max-h-[85vh] overflow-hidden p-0 bg-zinc-50 dark:bg-zinc-950",
           className

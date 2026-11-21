@@ -1,11 +1,12 @@
 "use client"
 
-import { createContext, useContext, useState, useMemo, useEffect, ReactNode, useCallback } from "react"
+import { createContext, useContext, useState, useMemo, useEffect, ReactNode, useCallback, useRef } from "react"
 import { createPortal } from "react-dom"
 import { cn } from "@/components/util"
 import { useModalTransition } from "./hooks/use-modal-transition"
 import type { ElementType, ComponentPropsWithoutRef, MouseEvent, MouseEventHandler } from "react"
 
+const openDialogs: symbol[] = []
 
 interface DialogContext {
   isOpen: boolean
@@ -82,21 +83,30 @@ export const DialogClose = createDialogButton(false)
 interface DialogContentProps {
   children: ReactNode
   className?: string,
-  zIndex?: number
+  zIndex?: number,
+  blur?: boolean
 }
 
-export function DialogContent({ children, className, zIndex = 50 }: DialogContentProps) {
+export function DialogContent({ children, className, zIndex = 50, blur = true }: DialogContentProps) {
   const { isOpen, setIsOpen } = useDialog()
   const { mounted, visible } = useModalTransition(isOpen)
 
+  const setIsOpenRef = useRef(setIsOpen)
+  setIsOpenRef.current = setIsOpen
+
   useEffect(() => {
     if (!isOpen) return
+    const token = Symbol()
+    openDialogs.push(token)
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false)
+      if (e.key === "Escape" && openDialogs[openDialogs.length - 1] === token) setIsOpenRef.current(false)
     }
     document.addEventListener("keydown", onKeyDown)
-    return () => document.removeEventListener("keydown", onKeyDown)
-  }, [isOpen, setIsOpen])
+    return () => {
+      document.removeEventListener("keydown", onKeyDown)
+      openDialogs.splice(openDialogs.indexOf(token), 1)
+    }
+  }, [isOpen])
 
   if (!mounted) return null
 
@@ -106,7 +116,8 @@ export function DialogContent({ children, className, zIndex = 50 }: DialogConten
         aria-hidden="true"
         onClick={() => setIsOpen(false)}
         className={cn(
-          "fixed inset-0 bg-black/40 backdrop-blur-sm",
+          "fixed inset-0 bg-black/40",
+          blur && "backdrop-blur-sm",
           "transition-opacity duration-150 ease-out motion-reduce:transition-none",
           visible ? "opacity-100" : "opacity-0"
         )}
@@ -122,7 +133,7 @@ export function DialogContent({ children, className, zIndex = 50 }: DialogConten
           className={cn(
             "pointer-events-auto w-full overflow-hidden rounded-lg border shadow-xs",
             "border-zinc-300 border-dashed bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950",
-            "transition-all duration-200 ease-out motion-reduce:transition-none",
+            "transition-[opacity,transform,translate,scale] duration-200 ease-out motion-reduce:transition-none",
             visible
               ? "translate-y-0 scale-100 opacity-100"
               : "translate-y-2 scale-95 opacity-0",
