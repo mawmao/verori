@@ -2,13 +2,27 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 
 export async function createPortal(formData: FormData) {
   const supabase = await createClient()
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Not authenticated')
+
+  const { data: quotaStatus, error: quotaError } = await supabase.rpc('consume_approval', { p_user_id: user.id })
+
+  if (quotaError) {
+    console.error('Quota check error:', quotaError)
+    throw new Error('Failed to verify account quota')
+  }
+
+  if (quotaStatus === 'limit_reached') {
+    throw new Error('You have reached your free limit of 3 approvals this month. Please purchase a top-up to continue.')
+  }
+
+  if (quotaStatus === 'no_profile') {
+    throw new Error('Account profile not found')
+  }
 
   const clientName = formData.get('client_name') as string
   const title = formData.get('title') as string
@@ -29,7 +43,6 @@ export async function createPortal(formData: FormData) {
   if (!storageKey) {
     throw new Error('File upload failed or was not provided.')
   }
-
 
   const { data: portal, error: portalError } = await supabase
     .from('portal')
