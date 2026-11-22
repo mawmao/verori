@@ -14,3 +14,4 @@ export function timeAgo(dateString: string) {
 
   return new Date(dateString).toLocaleDateString()
 }
+

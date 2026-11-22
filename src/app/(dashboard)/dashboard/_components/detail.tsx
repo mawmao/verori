@@ -5,10 +5,13 @@ import { UserIcon } from "@/components/icon/user"
 import { StatusBadge } from "@/features/portal"
 import { ActivityLog } from "@/features/portal/components/activity-log"
 import { CopyLinkButton } from "@/features/portal/components/client/copy-link-button"
+import { DownloadReceiptButton } from "@/features/portal/components/client/download-receipt-button"
 import { PortalActionsDropdown } from "@/features/portal/components/client/portal-actions-dropdown"
 import { getPortalEvents, getPortalFile, getPortalMetadata } from "@/features/portal/dal"
 import { Portal, Status } from "@/features/portal/portal.types"
 import { timeAgo } from "@/lib/date"
+import { buildReceiptData } from "@/features/portal/utils/receipt"
+import { verifySession } from "@/lib/dal"
 
 interface SearchParams {
   status?: Status
@@ -17,11 +20,15 @@ interface SearchParams {
 
 
 export async function PortalDetailData({ searchParams }: { searchParams: Promise<SearchParams> }) {
+
+  const { user } = await verifySession()
+
   const { portal: shareToken } = await searchParams
   if (!shareToken) return <PortalDetailSkeleton />
 
   const portal = await getPortalMetadata(shareToken)
   if (!portal) return null
+
 
   const [events, fileData] = await Promise.all([
     getPortalEvents(portal.id),
@@ -32,9 +39,13 @@ export async function PortalDetailData({ searchParams }: { searchParams: Promise
     ? [...events].reverse().find((e) => e.type === "changes_requested" && e.metadata?.reason)
     : null
 
+  const receipt = fileData ? await buildReceiptData(portal, fileData, events, user) : null
+
+
+
   return (
     <div className="space-y-6">
-      <DetailHeader portal={portal} fileName={fileData?.name} />
+      <DetailHeader portal={portal} fileName={fileData?.name} receipt={receipt} />
 
       <div className="space-y-6 animate-reveal motion-reduce:animate-none">
         {latestFeedback && <ChangeRequestBanner event={latestFeedback} />}
@@ -106,7 +117,15 @@ function MetaDot() {
   )
 }
 
-export function DetailHeader({ portal, fileName }: { portal: Portal, fileName: string }) {
+export function DetailHeader({
+  portal,
+  fileName,
+  receipt,
+}: {
+  portal: Portal
+  fileName?: string
+  receipt: ReturnType<typeof buildReceiptData> | null
+}) {
   return (
     <header className="space-y-4 border-b border-dashed border-zinc-300 pb-6 dark:border-zinc-800">
       <div className="space-y-2">
@@ -142,6 +161,7 @@ export function DetailHeader({ portal, fileName }: { portal: Portal, fileName: s
 
       <div className="flex items-center gap-2">
         <CopyLinkButton token={portal.share_token} className="min-w-0 flex-1" />
+        {receipt && <DownloadReceiptButton receipt={receipt} />}
         <PortalActionsDropdown portal={portal} fileName={fileName} />
       </div>
     </header>

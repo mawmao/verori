@@ -7,7 +7,7 @@ import { Button } from "@/components/button"
 import { Input } from "@/components/input"
 import { Dialog, DialogContent, DialogClose, useDialog } from "@/components/dialog"
 import { updatePortalDetails } from "../actions/update-portal-details"
-import { splitFileName } from "@/lib/string"
+import { splitFileName } from "@/lib/format"
 
 interface EditPortalDialogProps {
   portal: {

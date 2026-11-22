@@ -1,6 +1,6 @@
 "use server"
 
-import { splitFileName } from "@/lib/string"
+import { splitFileName } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 
