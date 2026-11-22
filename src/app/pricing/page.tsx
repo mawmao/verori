@@ -6,7 +6,7 @@ import { FinalCTASection } from "../_components/section-final-cta"
 import { Metadata } from "next"
 import { siteFooterLinks } from "@/lib/links"
 import { faqs } from "@/lib/faq"
-import { formatMarkdown } from "@/lib/string"
+import { formatMarkdown } from "@/lib/format"
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -97,7 +97,7 @@ export default function PricingPage() {
 
         <FinalCTASection
           headline="Set up your first portal in under a minute."
-          subtext="Join the waitlist for early access · 3 free approvals every month once live."
+          subtext="Start free today with 3 approvals every month. Upgrade anytime."
         />
       </main>
 

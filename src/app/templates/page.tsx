@@ -38,7 +38,6 @@ export default function TemplatesPage() {
       <LandingHeader />
 
       <main className="flex w-full flex-1 flex-col">
-        {/* Header: Matches the ContentLayout header exactly */}
         <section className="w-full border-b border-dashed border-zinc-300 dark:border-zinc-800 bg-white dark:bg-zinc-950/50">
           <div className="mx-auto w-full max-w-4xl px-6 py-16 sm:py-20 text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-dashed border-emerald-200 bg-emerald-50/50 px-3 py-1 dark:border-emerald-800 dark:bg-emerald-900/20">
@@ -55,7 +54,6 @@ export default function TemplatesPage() {
           </div>
         </section>
 
-        {/* Grid: Ultra-minimal hover states (no glows, just subtle border/bg shifts) */}
         <section className="mx-auto w-full max-w-5xl px-6 py-16 sm:py-20">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {templates.map((template) => (
@@ -84,7 +82,6 @@ export default function TemplatesPage() {
           </div>
         </section>
 
-        {/* CTA: Constrained to max-w-4xl to perfectly mirror the header width */}
         <div className="mx-auto w-full max-w-4xl">
           <FinalCTASection
             badge="Stop chasing. Start shipping."

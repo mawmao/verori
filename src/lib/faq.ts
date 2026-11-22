@@ -1,12 +1,24 @@
 
 export const faqs = [
   {
+    q: "Is a Verori record legally binding?",
+    a: "A Verori record is a timestamped log of when a deliverable was shared, viewed, and approved. It is operational evidence, not a legally binding digital signature. For most freelancers, this is sufficient to resolve payment disputes and protect against 'I never saw that' claims."
+  },
+  {
+    q: "What file types can I share?",
+    a: "Verori supports PDF, JPG, PNG, and other common image formats. For other file types (ZIP, Figma, code repositories), upload a PDF summary or screenshot of the deliverable, and include a link to the full file in your context note."
+  },
+  {
+    q: "How long do you keep my records?",
+    a: "Your approval records are stored indefinitely as long as your account is active. If you delete your account, all records are permanently removed within 30 days. We do not capture IP addresses or other client metadata beyond the approval timestamp."
+  },
+  {
     q: "How does Verori pricing work?",
     a: "**Start free with 3 approvals per month.** When you need more, purchase a one-time credit pack. There are no subscriptions and no recurring charges. You only pay when you actually need to send more deliverables.",
   },
   {
-    q: "Why does a top-up cost $12 or $29?",
-    a: "Every approval creates a timestamped record of your client's interaction with your deliverable. For just $2.40 (Starter) or $1.45 (Growth) per approval, you maintain a clear, documented record of when work was shared, viewed, and approved. It is a small investment to protect your invoices and prevent payment delays.",
+    q: "Why does a top-up cost $9?",
+    a: "During our Public Beta, we are offering 5 approvals for $9 (regularly $12). This is less than $2 per approval to maintain a permanent, timestamped record of when work was shared, viewed, and approved. It is a minor operational expense to protect against a delayed or disputed invoice.",
   },
   {
     q: "Do my purchased credits expire?",
@@ -23,5 +35,5 @@ export const faqs = [
   {
     q: "Does Verori send emails directly to my clients?",
     a: "No. We believe you should maintain **complete control** over your client relationships. We provide pre-written follow-up drafts for you to copy and paste. **Verori never emails your clients directly.**"
-  }
+  },
 ]

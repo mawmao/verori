@@ -7,6 +7,7 @@ import { FinalCTASection } from "./_components/section-final-cta"
 import { LandingHeader } from "./_components/landing-header"
 import { Metadata } from "next"
 import { siteFooterLinks } from "@/lib/links"
+import { PhilosophySection } from "./_components/section-philosophy"
 
 
 const jsonLd = {
@@ -34,6 +35,7 @@ export default function LandingPage() {
       <main className="flex w-full flex-1 flex-col">
         <HeroSection />
         <DifferenceSection />
+        <PhilosophySection />
         <PricingSection />
         <HowItWorksSection />
         <FinalCTASection />

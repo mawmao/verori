@@ -39,21 +39,10 @@ export function HeroSection() {
           </h1>
 
           <p className="mt-4 max-w-md text-pretty text-base leading-relaxed tracking-tight text-zinc-500 sm:text-lg dark:text-zinc-400">
-            Get documented proof of delivery and client approval for every project. No client login required. Invoice faster with clear, timestamped records.
+            The lightweight delivery receipt for freelancers. A secure approval link in minutes, and a timestamped record to keep with your invoice.
           </p>
 
-          <Suspense
-            fallback={
-              <div className="mt-8 flex w-full flex-col items-start gap-2 sm:w-auto">
-                <Button as={Link} href="/waitlist" className="w-full sm:w-auto px-8 py-2.5 text-sm">
-                  Join the Waitlist
-                </Button>
-                <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
-                  Early access opening soon. Free to start.
-                </span>
-              </div>
-            }
-          >
+          <Suspense fallback={<WaitlistCTA showSample />}>
             <AuthCTA />
           </Suspense>
         </div>
@@ -66,6 +55,38 @@ export function HeroSection() {
   )
 }
 
+function WaitlistCTA({ showSample = false }: { showSample?: boolean }) {
+  return (
+    <div className="mt-8 flex w-full flex-col items-start gap-3 sm:w-auto">
+      <div className="flex w-full flex-col items-start gap-2 sm:w-auto">
+        <Button as={Link} href="/waitlist" className="w-full sm:w-auto px-8 py-2.5 text-sm">
+          Join the Waitlist
+        </Button>
+        <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
+          Early access opening soon. Free to start.
+        </span>
+      </div>
+
+      {showSample && (
+        <div className="flex flex-wrap items-center gap-2 border-t border-dashed border-zinc-200 pt-3 dark:border-zinc-800">
+          <Button
+            as="a"
+            href="/sample-receipt.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="ghost"
+            className="w-auto px-0 py-1 text-xs font-medium text-zinc-700 underline decoration-dashed underline-offset-4 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-zinc-50"
+          >
+            View sample receipt
+          </Button>
+          <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
+            · See what your approval record looks like
+          </span>
+        </div>
+      )}
+    </div>
+  )
+}
 
 async function AuthCTA() {
   await connection()
@@ -82,18 +103,8 @@ async function AuthCTA() {
     )
   }
 
-  return (
-    <div className="mt-8 flex w-full flex-col items-start gap-2 sm:w-auto">
-      <Button as={Link} href="/waitlist" className="w-full sm:w-auto px-8 py-2.5 text-sm">
-        Join the Waitlist
-      </Button>
-      <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
-        Early access opening soon. Free to start.
-      </span>
-    </div>
-  )
+  return <WaitlistCTA showSample />
 }
-
 
 function Mock() {
   return (

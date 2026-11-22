@@ -9,23 +9,15 @@ const freeFeatures = [
 
 const starterFeatures = [
   "5 additional approvals",
-  "Credits never expire across months",
+  "Approvals never expire across months",
   "No subscription, no recurring charge",
-  "Top-up available the moment you reach the limit",
-]
-
-const growthFeatures = [
-  "20 additional approvals",
-  "Best value for active freelancers",
-  "Credits never expire across months",
-  "No subscription, no recurring charge",
-  "Priority support",
+  "Instant unblock when you hit the free limit",
 ]
 
 export function PricingSection() {
   return (
     <section className="w-full border-t border-dashed border-zinc-300 dark:border-zinc-800">
-      <div className="mx-auto w-full max-w-6xl px-6 py-16 sm:py-20">
+      <div className="mx-auto w-full max-w-4xl px-6 py-16 sm:py-20">
         <div className="mb-12 text-center">
           <p className="mb-3 inline-flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
             <span className="size-1.5 rounded-full bg-zinc-300 dark:bg-zinc-600" />
@@ -36,7 +28,7 @@ export function PricingSection() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="relative flex flex-col rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950/50">
             <div className="mb-6 flex items-center justify-between">
               <h3 className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Free</h3>
@@ -66,13 +58,16 @@ export function PricingSection() {
               <h3 className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Starter</h3>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-400">
                 <span className="size-1 rounded-full bg-emerald-500" />
-                Most popular
+                Public Beta Package
               </span>
             </div>
-            <div className="mb-5 flex items-baseline gap-2">
-              <span className="font-mono text-3xl font-semibold tracking-tighter tabular-nums text-zinc-950 dark:text-zinc-50">$12</span>
+
+            <div className="mb-5 flex items-baseline gap-3">
+              <span className="font-mono text-3xl font-semibold tracking-tighter tabular-nums text-zinc-950 dark:text-zinc-50">$9</span>
+              <span className="font-mono text-lg line-through tabular-nums text-zinc-400 dark:text-zinc-600">$12</span>
               <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">one-time · 5 credits</span>
             </div>
+
             <ul className="flex flex-1 flex-col gap-3.5">
               {starterFeatures.map((feature) => (
                 <li key={feature} className="flex items-start gap-3 text-sm text-zinc-600 dark:text-zinc-300">
@@ -83,30 +78,6 @@ export function PricingSection() {
             </ul>
             <div className="mt-6 pt-6 border-t border-emerald-200/70 dark:border-emerald-800/40">
               <p className="text-xs text-zinc-500 dark:text-zinc-400">Purchased inside your dashboard when you need more.</p>
-            </div>
-          </div>
-
-          <div className="relative flex flex-col rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950/50">
-            <div className="mb-6 flex items-center justify-between">
-              <h3 className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Growth</h3>
-              <span className="rounded-full border border-zinc-200 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
-                Best value
-              </span>
-            </div>
-            <div className="mb-5 flex items-baseline gap-2">
-              <span className="font-mono text-3xl font-semibold tracking-tighter tabular-nums text-zinc-950 dark:text-zinc-50">$29</span>
-              <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">one-time · 20 credits</span>
-            </div>
-            <ul className="flex flex-1 flex-col gap-3.5">
-              {growthFeatures.map((feature) => (
-                <li key={feature} className="flex items-start gap-3 text-sm text-zinc-600 dark:text-zinc-300">
-                  <CheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                  {feature}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 pt-6 border-t border-zinc-200 dark:border-zinc-800">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">Ideal for active freelancers with steady client flow.</p>
             </div>
           </div>
         </div>
